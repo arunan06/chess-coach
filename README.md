@@ -1,45 +1,93 @@
-[README.md](https://github.com/user-attachments/files/36535337/README.md)
+[README.md](https://github.com/user-attachments/files/36536967/README.md)
 # ♞ Chess Coach
 
-A mobile-friendly chess trainer that runs in the browser. No install, no backend, just one `index.html` file.
+**Live website:** [Chess Coach](https://arunan06.github.io/chess-coach/)
 
-**Live demo:**https://arunan06.github.io/chess-coach/
+A modern, mobile-friendly chess app that runs entirely in your browser. It works offline, with no install, no backend and no external libraries to load. The whole app is one `index.html` file.
 
 ## Features
 
-- **Play the computer** with 4 difficulty levels, using minimax search with alpha-beta pruning
-- **2-player mode** on one device, with no analysis or hints
-- **Chess clock** (1, 3, 5 or 10 minutes, or no clock)
-- **Smooth play**: tap or drag pieces, animated moves, and sounds for move, capture, castling, check and checkmate
-- **Coach and hints** in computer mode: plain-English explanations and a graded verdict for each of your moves
-- **My Game**: replay your game on a board and learn from every move, with better moves suggested
-- **Lessons**: board setup, opening, middlegame, endgame, and five checkmate patterns
-- **PGN review**: paste a PGN from chess.com or lichess to analyze a game
+### Game modes
+- **Player vs Computer** with 5 difficulty levels
+- **Player vs Player** on one device, with no analysis or hints
+- **Computer vs Computer** to watch two AIs play
+
+### Chess rules
+- All official rules: castling, en passant, promotion, check, checkmate and stalemate
+- Draws by threefold repetition, fifty-move rule and insufficient material
+- Legal-move highlights, last-move highlight, and the king glows red when in check
+- Tap-to-move or drag-and-drop, smooth piece animation, board flipping and captured pieces
+
+### Play tools
+- Chess clock (1, 3, 5 or 10 minutes, or no clock)
+- Undo, redo, resign and draw offer
+- Custom player names
+- Sound effects for move, capture, castling, check and checkmate
+- Result screen with the winner, how the game ended, duration and move count
+
+### Learning
+- **Coach** (vs Computer): plain-English explanation of every move and a graded verdict on yours
+- **Hint** button that shows the best move on the board
+- **My Game**: replay your finished game move by move, with explanations and better-move suggestions
+- **Lessons**: board setup, opening, middlegame, endgame and five checkmate patterns
+- Opening names, and a PGN analyzer for games from chess.com or lichess
+
+### Saving and settings
+- Auto-save after every move, with **Resume saved game**
+- Game history (last 30 games) with replay
+- Win, loss and draw statistics
+- Copy PGN or FEN, and import a FEN or PGN
+- Light and dark theme, four board colour themes, and remembered preferences
+
+## AI levels
+
+| Level | Name | How it plays |
+|---|---|---|
+| 1 | Beginner | Random legal moves |
+| 2 | Easy | Looks one move ahead, material-based |
+| 3 | Medium | Minimax, 2 moves deep |
+| 4 | Hard | Minimax with alpha-beta pruning, 3 moves deep |
+| 5 | Expert | Minimax with alpha-beta pruning, 4 moves deep |
+
+The engine scores positions by material plus bonuses for central and advanced pieces. It is built for learning and is weaker than engines like Stockfish.
 
 ## How to use
 
-1. Open the live demo link on your phone or computer.
-2. Choose a mode, clock and difficulty, then tap a piece and a dot (or drag the piece) to move.
-3. After a game, open **My Game** to step through it with explanations.
+1. Open the [live website](https://arunan06.github.io/chess-coach/) on your phone or computer.
+2. Pick a mode, clock and difficulty, then tap a piece and a dot (or drag the piece) to move.
+3. After the game, open **My Game** for a move-by-move lesson.
+4. Visit **Lessons** to learn openings, tactics, endgames and mating patterns.
 
-To analyze a chess.com game: open it, tap **Share → PGN → Copy**, then paste it in **My Game → Load another game**.
+**Analyze a chess.com game:** open the game, tap **Share → PGN → Copy**, then in **My Game → Load another game** tap **Paste**.
+
+## Run it locally
+
+No build step is needed.
+
+1. Download or clone this repository.
+2. Open `index.html` in any modern browser.
 
 ## Deploy your own copy
 
-1. Fork or download this repository.
+1. Fork this repository.
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, choose **Deploy from a branch**, then branch `main` and folder `/ (root)`.
-4. Save, wait a minute or two, then open `https://YOUR-USERNAME.github.io/REPO-NAME/`.
+4. Save, wait a minute or two, and open `https://YOUR-USERNAME.github.io/chess-coach/`.
 
 ## Tech
 
 - Plain HTML, CSS and JavaScript in a single file
-- [chess.js](https://github.com/jhlywa/chess.js) (loaded from a CDN) for move rules
-- Custom evaluation function and alpha-beta search for the engine
-- Web Audio API for sounds
+- [chess.js](https://github.com/jhlywa/chess.js) v0.10.3 (BSD licence), bundled inside the file for move rules
+- Custom minimax search with alpha-beta pruning
+- Web Audio API for sounds, and `localStorage` for saves, history and settings
 
 ## Limitations
 
-- The engine searches up to 4 moves ahead, so it is strong for learning but not a full engine like Stockfish.
+- The engine is not Stockfish, so it is a learning opponent rather than a top engine.
 - Game review uses a 3-move search, so it catches tactics and blunders but can miss deeper ideas.
-- The app can't fetch games from chess.com by itself. Paste the PGN instead.
+- The app can't download games from chess.com by itself. Paste the PGN instead.
+- Saved games and history are stored in your browser, so clearing site data removes them.
+
+## Credits
+
+Move generation and rules by [chess.js](https://github.com/jhlywa/chess.js) by Jeff Hlywa.
