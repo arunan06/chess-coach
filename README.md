@@ -1,15 +1,16 @@
 [README.md](https://github.com/user-attachments/files/36536967/README.md)
 # ♞ Chess Coach
 
-**Live website:** [Chess Coach](https://arunan06.github.io/chess-coach/)
+**Live website:** [Chess Coach](https://arunan06.github.io/chess-coach/) 
 
-A modern, mobile-friendly chess app that runs entirely in your browser. It works offline, with no install, no backend and no external services.
+A modern, mobile-friendly chess app that runs entirely in your browser. It works offline, with no install, no backend and no external libraries to load. The whole app is one `index.html` file.
 
 ## Features
 
 ### Game modes
 - **Player vs Computer** with 5 difficulty levels
 - **Player vs Player** on one device, with no analysis or hints
+- **Computer vs Computer** to watch two AIs play
 
 ### Chess rules
 - All official rules: castling, en passant, promotion, check, checkmate and stalemate
@@ -42,13 +43,13 @@ A modern, mobile-friendly chess app that runs entirely in your browser. It works
 
 | Level | Name | How it plays |
 |---|---|---|
-| 1 | Beginner | Lowest search time and the most move variety |
-| 2 | Intermediate | Short Stockfish search with controlled move variety |
-| 3 | Advanced | Deeper search with less move variety |
-| 4 | Expert | Deeper, more selective Stockfish search |
-| 5 | Maximum Strength | Deepest configured Stockfish search |
+| 1 | Beginner | Random legal moves |
+| 2 | Easy | Looks one move ahead, material-based |
+| 3 | Medium | Minimax, 2 moves deep |
+| 4 | Hard | Minimax with alpha-beta pruning, 3 moves deep |
+| 5 | Expert | Minimax with alpha-beta pruning, 4 moves deep |
 
-If Stockfish cannot start, the app falls back to its built-in minimax engine (up to 3 plies).
+The engine scores positions by material plus bonuses for central and advanced pieces. It is built for learning and is weaker than engines like Stockfish.
 
 ## How to use
 
@@ -63,7 +64,7 @@ If Stockfish cannot start, the app falls back to its built-in minimax engine (up
 
 No build step is needed.
 
-1. Download or clone this repository, keeping its files and folders together.
+1. Download or clone this repository.
 2. Open `index.html` in any modern browser.
 
 ## Deploy your own copy
@@ -75,13 +76,9 @@ No build step is needed.
 
 ## Tech
 
-- Plain HTML, CSS and JavaScript, split into focused files under `js/`
-- [chess.js](https://github.com/jhlywa/chess.js) v0.10.3 (BSD licence), bundled for move rules
-- `js/ai.js` contains opponent personalities, evaluation and opening-book logic
-- `js/coach.js` contains Stockfish integration and game analysis
-- `js/app.js` contains the UI, gameplay, lessons and browser storage
-- Custom minimax search with alpha-beta pruning as the built-in fallback
-- Bundled Stockfish worker data, loaded only when engine analysis is first needed
+- Plain HTML, CSS and JavaScript in a single file
+- [chess.js](https://github.com/jhlywa/chess.js) v0.10.3 (BSD licence), bundled inside the file for move rules
+- Custom minimax search with alpha-beta pruning
 - Web Audio API for sounds, and `localStorage` for saves, history and settings
 
 ## Limitations
