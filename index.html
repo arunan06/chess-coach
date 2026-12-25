@@ -49,5 +49,14 @@
 </script>
 <script src="assets/vendor/chess.js"></script>
 <script src="assets/app.js"></script>
+  <link rel="stylesheet" href="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.css" />
+<script src="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.js"></script>
+<script>
+  fetch("https://vdk-viber-runtime-prod.bot.botpress.host/edge/bots/35c0e945-1920-4663-97b7-4349b59cd7e0/config")
+    .then((res) => res.json())
+    .then(({ webchat }) =>
+      VdkEdgeWebchat.mount({ ...webchat, mode: "bubble", baseUrl: "https://vdk-viber-runtime-prod.bot.botpress.host", botId: "35c0e945-1920-4663-97b7-4349b59cd7e0" })
+    )
+</script>
 </body>
 </html>
