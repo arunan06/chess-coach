@@ -3,14 +3,13 @@
 
 **Live website:** [Chess Coach](https://arunan06.github.io/chess-coach/) 
 
-A modern, mobile-friendly chess app that runs entirely in your browser. It works offline, with no install, no backend and no external libraries to load. The whole app is one `index.html` file.
+A modern, mobile-friendly chess app that runs entirely in your browser. It works offline, with no install, no backend and no external libraries to load. The app is split into the HTML entry point, stylesheet, chess rules, and application modules.
 
 ## Features
 
 ### Game modes
 - **Player vs Computer** with 5 difficulty levels
 - **Player vs Player** on one device, with no analysis or hints
-- **Computer vs Computer** to watch two AIs play
 
 ### Chess rules
 - All official rules: castling, en passant, promotion, check, checkmate and stalemate
@@ -76,7 +75,7 @@ No build step is needed.
 
 ## Tech
 
-- Plain HTML, CSS and JavaScript in a single file
+- Plain HTML, CSS and JavaScript with the chess rules and app logic separated into local assets
 - [chess.js](https://github.com/jhlywa/chess.js) v0.10.3 (BSD licence), bundled inside the file for move rules
 - Custom minimax search with alpha-beta pruning
 - Web Audio API for sounds, and `localStorage` for saves, history and settings
