@@ -1,92 +1,88 @@
-[README.md](https://github.com/user-attachments/files/36536967/README.md)
-# ♞ Chess Coach
+# Chess Coach
 
-**Live website:** [Chess Coach](https://arunan06.github.io/chess-coach/) 
+[![Live demo](https://img.shields.io/badge/demo-live-467b50)](https://arunan06.github.io/chess-coach/)
 
-A modern, mobile-friendly chess app that runs entirely in your browser. It works offline, with no install, no backend and no external libraries to load. The app is split into the HTML entry point, stylesheet, chess rules, and application modules.
+A browser-based chess practice and analysis app. Play a local computer opponent or another person, review games with engine analysis, and work through interactive lessons. The app is static: it has no server, account system, cloud AI service, or required API key.
+
+**Play:** [arunan06.github.io/chess-coach](https://arunan06.github.io/chess-coach/)
+
+## Screenshots
+
+Screenshots are not currently included. Add desktop, mobile, and game-review captures here when available.
 
 ## Features
 
-### Game modes
-- **Player vs Computer** with 5 difficulty levels
-- **Player vs Player** on one device, with no analysis or hints
+- Play against the computer or locally against another person.
+- Choose from five computer strength settings and six opponent styles.
+- Move pieces by touch, drag-and-drop, or keyboard; promotion supports queen, rook, bishop, and knight.
+- Use clocks, undo/redo, board flip, sound, resign, and draw controls.
+- Get move suggestions, position evaluation, move feedback, and game review from the browser chess engine.
+- Review a played game or paste a PGN for analysis; replay individual moves and try positions again.
+- Learn with guided opening, middlegame, endgame, and checkmate lessons.
+- Import/export FEN and PGN, resume an autosaved game, and browse local game history and statistics.
+- Choose automatic, light, or dark appearance and a board color scheme.
 
-### Chess rules
-- All official rules: castling, en passant, promotion, check, checkmate and stalemate
-- Draws by threefold repetition, fifty-move rule and insufficient material
-- Legal-move highlights, last-move highlight, and the king glows red when in check
-- Tap-to-move or drag-and-drop, smooth piece animation, board flipping and captured pieces
+## Technology
 
-### Play tools
-- Chess clock (1, 3, 5 or 10 minutes, or no clock)
-- Undo, redo, resign and draw offer
-- Custom player names
-- Sound effects for move, capture, castling, check and checkmate
-- Result screen with the winner, how the game ended, duration and move count
+- Semantic HTML, CSS, and vanilla JavaScript; no build system or package manager is required.
+- [chess.js](https://github.com/jhlywa/chess.js) (bundled locally) validates moves, parses PGN, and manages positions.
+- Stockfish is bundled in compressed form in `index.html` and started locally in a Web Worker for stronger play and analysis. The app can fall back to its built-in search when the worker cannot start.
+- Browser APIs: Web Workers, `DecompressionStream`, `localStorage`, Web Audio, and the Clipboard API where available.
 
-### Learning
-- **Coach** (vs Computer): plain-English explanation of every move and a graded verdict on yours
-- **Hint** button that shows the best move on the board
-- **My Game**: replay your finished game move by move, with explanations and better-move suggestions
-- **Lessons**: board setup, opening, middlegame, endgame and five checkmate patterns
-- Opening names, and a PGN analyzer for games from chess.com or lichess
+## How the coach works
 
-### Saving and settings
-- Auto-save after every move, with **Resume saved game**
-- Game history (last 30 games) with replay
-- Win, loss and draw statistics
-- Copy PGN or FEN, and import a FEN or PGN
-- Light and dark theme, four board colour themes, and remembered preferences
+There is **no remote AI agent or LLM integration** in this repository, and an open-ended AI chat feature is not implemented. Computer play, hints, evaluations, and game analysis run in the browser using the bundled chess engine; the app adds concise, rule-based explanations around engine results. When the Stockfish worker is unavailable, the built-in search can still provide a move, but deeper engine analysis may be unavailable or less strong. No position or game is sent to a server by the app.
 
-## AI levels
+For a computer game, choose your side, strength, and opponent style, then make a move. The coach analyzes the resulting position and presents a verdict, a stronger alternative when appropriate, and a short explanation. In **My Game**, the app can review the current or a completed game. To review an online game, copy its PGN from the chess site and paste it into the PGN importer; this app does not download games from chess.com or lichess links.
 
-| Level | Name | How it plays |
-|---|---|---|
-| 1 | Beginner | Random legal moves |
-| 2 | Easy | Looks one move ahead, material-based |
-| 3 | Medium | Minimax, 2 moves deep |
-| 4 | Hard | Minimax with alpha-beta pruning, 3 moves deep |
-| 5 | Expert | Minimax with alpha-beta pruning, 4 moves deep |
+## Project structure
 
-The engine scores positions by material plus bonuses for central and advanced pieces. It is built for learning and is weaker than engines like Stockfish.
+```text
+.
+├── index.html             # App markup and compressed Stockfish worker payload
+├── .env.example           # Documents that no environment variables are used
+├── assets/
+│   ├── app.js             # Game state, engine integration, coaching, lessons, and storage
+│   ├── styles.css         # Responsive layout, board, themes, and components
+│   └── vendor/
+│       └── chess.js       # Bundled chess rules and PGN/FEN support
+└── README.md
+```
 
-## How to use
+### Architecture notes
 
-1. Open the [live website](https://arunan06.github.io/chess-coach/) on your phone or computer.
-2. Pick a mode, clock and difficulty, then tap a piece and a dot (or drag the piece) to move.
-3. After the game, open **My Game** for a move-by-move lesson.
-4. Visit **Lessons** to learn openings, tactics, endgames and mating patterns.
+The app loads `assets/app.js` from the HTML entry point. `chess.js` supplies legal moves and notation. The Stockfish payload is decompressed by the browser and runs in a Web Worker, keeping its search off the UI thread. Game preferences, statistics, and history are stored in the browser's `localStorage`; there is no backend or database.
 
-**Analyze a chess.com game:** open the game, tap **Share → PGN → Copy**, then in **My Game → Load another game** tap **Paste**.
+## Run locally
 
-## Run it locally
+### Prerequisites
 
-No build step is needed.
+- A modern browser with JavaScript enabled. For Stockfish-backed analysis, use a browser that supports Web Workers, Blob workers, and `DecompressionStream`.
+- Python 3 or another simple static HTTP server (optional if you are hosting the files already).
 
-1. Download or clone this repository.
-2. Open `index.html` in any modern browser.
+### Install and start
 
-## Deploy your own copy
+```sh
+git clone https://github.com/arunan06/chess-coach.git
+cd chess-coach
+python3 -m http.server 8000
+```
 
-1. Fork this repository.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, then branch `main` and folder `/ (root)`.
-4. Save, wait a minute or two, and open `https://YOUR-USERNAME.github.io/chess-coach/`.
+Open [http://localhost:8000](http://localhost:8000). No dependencies need to be installed and no build step is required.
 
-## Tech
+## Configuration and API
 
-- Plain HTML, CSS and JavaScript with the chess rules and app logic separated into local assets
-- [chess.js](https://github.com/jhlywa/chess.js) v0.10.3 (BSD licence), bundled inside the file for move rules
-- Custom minimax search with alpha-beta pruning
-- Web Audio API for sounds, and `localStorage` for saves, history and settings
+The current app does not read environment variables, call a backend, or use external API credentials. No API setup is needed. `.env.example` documents this intentionally empty configuration; do not add frontend API keys.
 
-## Limitations
+## Contributing
 
-- The engine is not Stockfish, so it is a learning opponent rather than a top engine.
-- Game review uses a 3-move search, so it catches tactics and blunders but can miss deeper ideas.
-- The app can't download games from chess.com by itself. Paste the PGN instead.
-- Saved games and history are stored in your browser, so clearing site data removes them.
+1. Fork the repository and create a branch for your change.
+2. Keep the app dependency-free unless a dependency is necessary and documented.
+3. Test the affected game flows in a browser, including a narrow/mobile viewport where relevant.
+4. Open a pull request describing the behavior change and how it was checked.
 
-## Credits
+## Future improvements
 
-Move generation and rules by [chess.js](https://github.com/jhlywa/chess.js) by Jeff Hlywa.
+- Add automated tests for game controls, importing, persistence, and analysis.
+- Add bundled screenshots and a short accessible walkthrough.
+- Consider optional backend or LLM coaching only as an explicitly configured integration, with secrets kept server-side and clear privacy controls.

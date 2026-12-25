@@ -56,7 +56,7 @@ function verdict(r,san){
  if(r.loss<200)return`🟠 Mistake. Consider <b>${r.best}</b>: ${r.why}`;
  return`🔴 Blunder! <b>${r.best}</b> was much better. Always check what your opponent can capture.`}
 const tip=()=>{const n=g.board().flat().filter(Boolean).length,h=g.history().length,a=TIPS[h<14?0:n<=12?2:1];return"💡 "+a[Math.floor(Math.random()*2)]};
-const say=h=>{const d=document.createElement('div');d.className='msg';d.innerHTML=h;$('log').prepend(d)};
+const say=h=>{const d=document.createElement('div');d.className='msg';d.innerHTML=h;$('log').prepend(d);return d};
 
 /* board drawing (shared by Play and Learn) */
 function draw(el,gm,o){
@@ -179,7 +179,7 @@ async function loadBuiltin(txt){
   $('lteach').innerHTML=`Analyzing move ${i+1} of ${hist.length}…`;draw($('lb'),gg,{last:hist[i]});
   await new Promise(x=>setTimeout(x,0))}
  L.on=false;summary();show(0)}
-function nm(c){return c=='w'?L.H.White||'White':L.H.Black||'Black'}
+function nm(c){return esc(c=='w'?L.H.White||'White':L.H.Black||'Black')}
 function summary(){
  const R=L.rows,hist=R.map(r=>r.pm.san);let h=`<b>Game summary</b><div class="mut">📖 ${opening(hist)||'Opening not in my small book'}</div>`;
  for(const c of['w','b']){
@@ -198,12 +198,12 @@ function show(i){
   $('lteach').innerHTML=`<b style="font-size:1.1rem">${Math.ceil(i/2)}${m.color=='w'?'.':'...'} ${m.san}</b> <span class="mut">by ${nm(m.color)}</span> <span class="bd ${best?'g':c[0]}">${best?'Best':c[1]}</span><p style="margin:8px 0 4px">${explain(m)}</p><p class="mut" style="margin:4px 0">📘 ${why(m,i)}</p>${best?'':`<p style="margin:4px 0">${r.loss>=30?'🔁':'ℹ️'} Engine’s choice: <b>${r.best}</b>. ${r.why}${r.loss>=30?` (about ${(r.loss/100).toFixed(1)} pawns better)`:''}</p>`}`}
  $('chips').innerHTML=L.rows.map((x,k)=>`<span class="chip ${cls(x.loss)[0]}${k+1==i?' cur':''}" onclick="show(${k+1})">${x.pm.color=='w'?Math.ceil((k+1)/2)+'. ':''}${x.pm.san}</span>`).join('')}
 $('l0').onclick=()=>show(0);$('l1').onclick=()=>show(L.i-1);$('l2').onclick=()=>show(L.i+1);$('l3').onclick=()=>show(1e3);
-document.addEventListener('keydown',e=>{if(e.key=='ArrowRight')show(L.i+1);if(e.key=='ArrowLeft')show(L.i-1)});
+document.addEventListener('keydown',e=>{if(!$('learn').classList.contains('on')||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(e.key=='ArrowRight')show(L.i+1);if(e.key=='ArrowLeft')show(L.i-1)});
 $('go').onclick=()=>{const v=$('pgn').value.trim();$('lk').innerHTML='';if(/^https:\/\/(www\.)?chess\.com\/\S*$/.test(v)){$('lk').innerHTML=`I can’t download chess.com games from this page. <a href="${encodeURI(v)}" target="_blank" rel="noopener">Open the game</a>, tap Share → PGN → Copy, come back and press 📋 Paste.`;return}L.src='pgn';L.key='';load(v)};
 $('cb').onclick=async()=>{try{$('pgn').value=await navigator.clipboard.readText();$('go').click()}catch(e){$('lk').textContent='Clipboard is blocked here. Long-press the box and paste instead.'}};
 
 function tab(t){
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+ document.querySelectorAll('.tabs button').forEach(b=>{const current=b.dataset.t==t;b.classList.toggle('on',current);if(current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==t));
  if(t=='les'&&!$('xb').innerHTML)lsPick(0);if(t=='learn'){
   if(L.src=='play'){
@@ -212,7 +212,7 @@ function tab(t){
   else if(L.rows.length)show(L.i)}}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 /* ===== v3 additions ===== */
-let fin=false,ovW='';
+let fin=false,ovW='',t0=Date.now();
 const K='cc3',S={names:{w:'White',b:'Black'},theme:'auto',bt:'green',stats:{ai:{w:0,l:0,d:0},p2:{w:0,b:0,d:0}},hist:[],redo:[],pref:{}};
 (function(){for(const key of[K,K+'bak']){try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d&&typeof d=='object'){for(const k in d)if(k!='redo')S[k]=d[k];if(!Array.isArray(S.hist))S.hist=[];S.hist=S.hist.filter(h=>h&&h.pgn);return}}catch(e){}}})();
 const save=()=>{try{const s=JSON.stringify(Object.assign({},S,{redo:[]}));JSON.parse(s);const old=localStorage.getItem(K);if(old)localStorage.setItem(K+'bak',old);localStorage.setItem(K,s)}catch(e){}};
@@ -227,7 +227,7 @@ const ap=()=>{const r=document.documentElement;S.theme=='auto'?r.removeAttribute
 
 /* UI injection */
 $('lvl').innerHTML=['Beginner (random)','Easy','Medium','Hard','Expert'].map((n,i)=>`<option value="${i+1}"${i==1?' selected':''}>Lv ${i+1} ${n}</option>`).join('');
-const x3=document.createElement('div');x3.className='acts';x3.style.gridTemplateColumns='repeat(3,1fr)';
+const x3=document.createElement('div');x3.id='extraActs';x3.className='acts';x3.style.gridTemplateColumns='repeat(3,1fr)';
 x3.innerHTML='<button class="btn" id="rd"><i>↪️</i>Redo</button><button class="btn" id="rg"><i>🏳️</i>Resign</button><button class="btn" id="dw"><i>🤝</i>Draw</button>';
 $('nw').parentNode.after(x3);
 const sec=document.createElement('section');sec.id='more';sec.className='sec';
@@ -268,6 +268,8 @@ function autosave(){try{if(g.game_over()||over)localStorage.removeItem(K+'g');el
 function moved(mv){S.redo=[];if(started){const n=Date.now();clk[mv.color]-=n-lastT}started=true;lastT=Date.now();snd(g.in_checkmate()?'end':g.in_check()?'chk':mv.captured?'cap':/[kq]/.test(mv.flags)?'cas':'mov');autosave()}
 function end(){return g.game_over()}
 function draw(el,gm,o){
+ const focused=el.contains(document.activeElement)?document.activeElement.dataset.s:null;
+ el.setAttribute('role','grid');
  const lg=o.sel?gm.moves({square:o.sel,verbose:true}):[];let ks=null;
  if(gm.in_check()){const t=gm.turn();gm.board().forEach((row,r)=>row.forEach((p,c)=>{if(p&&p.type=='k'&&p.color==t)ks='abcdefgh'[c]+(8-r)}))}
  let h='';
@@ -276,8 +278,10 @@ function draw(el,gm,o){
   if(sq==o.sel||(o.last&&(sq==o.last.from||sq==o.last.to)))k.push('lm');
   if(o.hint&&(sq==o.hint.from||sq==o.hint.to))k.push('bm');
   if(sq==ks)k.push('ck');
-  h+=`<div class="${k.join(' ')}" data-s="${sq}"${c==0?` data-r="${8-rr}"`:''}${r==7?` data-f="${'abcdefgh'[cc]}"`:''}>${lg.some(m=>m.to==sq)?`<i class="dot${p?' cap':''}"></i>`:''}${p?`<span class="pc ${p.color}">${GL[p.type]}\uFE0E</span>`:''}</div>`}
- el.innerHTML=h}
+  const label=`${sq}, ${p?(p.color=='w'?'White':'Black')+' '+NM[p.type]:'empty square'}`;
+  h+=`<div class="${k.join(' ')}" data-s="${sq}" role="gridcell" tabindex="-1" aria-label="${esc(label)}" aria-selected="${sq==o.sel}"${c==0?` data-r="${8-rr}"`:''}${r==7?` data-f="${'abcdefgh'[cc]}"`:''}>${lg.some(m=>m.to==sq)?`<i class="dot${p?' cap':''}" aria-hidden="true"></i>`:''}${p?`<span class="pc ${p.color}" aria-hidden="true">${GL[p.type]}\uFE0E</span>`:''}</div>`}
+ el.innerHTML=h;
+ if(focused)el.querySelector(`[data-s="${focused}"]`)?.focus({preventScroll:true})}
 function bar(c){
  const o=c=='w'?'b':'w',cnt={p:0,n:0,b:0,r:0,q:0},mat={w:0,b:0};
  g.board().flat().filter(Boolean).forEach(p=>{if(p.type!='k'){mat[p.color]+=PV[p.type];if(p.color==o)cnt[p.type]++}});
@@ -317,7 +321,7 @@ function newGame(){
 
 /* result screen */
 function closeModal(){const m=$('mdl');if(m)m.remove()}
-function modal(h){closeModal();const d=document.createElement('div');d.className='modal';d.id='mdl';d.innerHTML=`<div class="card">${h}</div>`;document.body.append(d);return d}
+function modal(h){closeModal();const d=document.createElement('div');d.className='modal';d.id='mdl';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Chess game dialog');d.innerHTML=`<div class="card">${h}</div>`;document.body.append(d);d.querySelector('button')?.focus();return d}
 function showResult(){
  const mc=g.in_checkmate(),md=$('mode').value,n=g.history().length,dur=Date.now()-t0;
  const w=mc?(g.turn()=='w'?'b':'w'):ovW||(/Black wins/.test(over)?'b':/White wins/.test(over)?'w':'d');
@@ -490,7 +494,7 @@ const r4=render;render=function(){r4();const md=$('mode').value;$('pers').parent
 ['pers','lvl'].forEach(id=>$(id).onchange=newGame);
 
 /* ===== v5 ===== promotion dialog | engine (Stockfish worker) | evaluation | coach */
-let thinkFen='',gen=0,coachGen=0,LB=null;
+let thinkFen='',gen=0,coachGen=0,LB=null,hintBusy=false;
 Object.assign(DIF,{1:Object.assign({},DIF[1],{n:'Beginner'}),2:Object.assign({},DIF[2],{n:'Intermediate'}),3:Object.assign({},DIF[3],{n:'Advanced'}),4:{n:'Expert',d:3,T:6,mg:15,rnd:0},5:{n:'Maximum Strength',d:3,T:6,mg:15,rnd:0}});
 const LV={1:{d:4,t:150,mp:4,mg:220,T:90},2:{d:7,t:300,mp:4,mg:100,T:40},3:{d:10,t:500,mp:3,mg:45,T:18},4:{d:13,t:900,mp:3,mg:20,T:8},5:{d:18,t:1500,mp:1,mg:0,T:1}};
 {const o=Object.keys(DIF).map(k=>`<option value="${k}"${k==2?' selected':''}>${DIF[k].n}</option>`).join('');
@@ -508,6 +512,17 @@ function tap(q){
  if(busy||g.game_over()||!mine()||over)return;hint=null;
  if(sel&&g.moves({square:sel,verbose:true}).some(m=>m.to==q)){const f=sel;return askPromo(f,q,mv=>play(mv))}
  const p=g.get(q);sel=p&&p.color==g.turn()&&q!=sel?q:null;render()}
+let activeSquare='e2';
+$('bd').addEventListener('keydown',e=>{
+ const cells=[...$('bd').children],current=e.target.closest('.sq'),index=current?cells.indexOf(current):cells.findIndex(s=>s.dataset.s==activeSquare);
+ const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-8,ArrowDown:8}[e.key];
+ if(delta!==undefined){
+  const next=index+delta;
+  if(next>=0&&next<64&&((delta==1||delta==-1)?Math.floor(next/8)==Math.floor(index/8):true)){
+   e.preventDefault();activeSquare=cells[next].dataset.s;cells[next].focus()}
+  return}
+ if(e.key=='Enter'||e.key==' '){e.preventDefault();const q=current?current.dataset.s:activeSquare;tap(q)}
+});
 
 /* --- engine manager: one Stockfish web worker, loaded lazily, cancellable --- */
 const U2=m=>m.from+m.to+(m.promotion||'');
@@ -590,9 +605,18 @@ async function fullReport(fen){
  if(!new Chess(fen).in_check()){const th=await SF.run(flipFen(fen),{depth:8,movetime:250},true);if(th&&th.lines[0])h+=`<br>⚠️ Opponent’s threat if you pass: <b>${sanOf(flipFen(fen),th.lines[0].pv,1)[0]}</b>.`}
  return h+ctx(fen)}
 $('hn').onclick=async()=>{
- if(busy||over||g.game_over()||!mine())return;const fen=g.fen();say('🔎 Engine is analyzing…');let h;
- try{h=await fullReport(fen)}catch(e){const{mv}=pick(g,3);hint=mv;render();return say(`💡 Hint: <b>${mv.san}</b>. ${explain(mv)}`)}
- if(!h||g.fen()!=fen)return;if(LB&&LB.fen==fen)hint={from:LB.u.slice(0,2),to:LB.u.slice(2,4)};render();say(h)};
+ if(hintBusy||busy||over||g.game_over()||!mine())return;
+ const fen=g.fen(),pending=say('🔎 Engine is analyzing…');hintBusy=true;$('hn').disabled=true;$('hn').setAttribute('aria-busy','true');
+ try{
+  const h=await fullReport(fen);
+  if(!h||g.fen()!=fen)return;
+  if(LB&&LB.fen==fen)hint={from:LB.u.slice(0,2),to:LB.u.slice(2,4)};
+  render();say(h)
+ }catch(e){
+  if(g.fen()==fen){const{mv}=pick(g,3);hint=mv;render();say(`Stockfish analysis is unavailable. Built-in hint: <b>${mv.san}</b>. ${explain(mv)}`)}
+ }finally{
+  hintBusy=false;$('hn').disabled=false;$('hn').removeAttribute('aria-busy');pending.remove()
+ }};
 
 /* --- grading a played move with engine data --- */
 function sacr(fen,pm){const t=new Chess(fen);t.move(pm.san);return PV[pm.piece]>=300&&t.moves({verbose:true}).some(x=>x.to==pm.to&&x.captured&&PV[x.piece]<PV[pm.piece])}
@@ -609,16 +633,18 @@ const lab=r=>r.brill?['g','Brilliant ‼']:r.loss==0?['g','Best']:cls(r.loss);
 const concept=r=>'📘 '+(/checkmate/.test(r.why)?'Concept: look at checks, captures and threats first. A forced mate can hide there.':/fork/.test(r.why)?'Concept: a fork hits two pieces at once. Look for squares where one move attacks two targets.':/wins a|captures/.test(r.why)?'Concept: before you move, count loose pieces. Undefended pieces are targets.':/out of attack|threatening/.test(r.why)?'Concept: ask “what does my opponent threaten?” before every move.':/castles/.test(r.why)?'Concept: king safety first. Castle early.':/develops/.test(r.why)?'Concept: develop your minor pieces before attacking.':'Concept: improve your worst-placed piece and keep every piece protected.');
 async function coachMove(pre,mv,n0){
  const run=++coachGen;
- try{await SF.init()}catch(e){return}
- const a=await SF.run(pre,{depth:12,movetime:450,multipv:3},true);if(!a)return;
- if(run!=coachGen)return;
- const t=new Chess(pre);t.move(mv.san);const b=t.game_over()?null:await SF.run(t.fen(),{depth:10,movetime:200},true);
- if(run!=coachGen)return;
- const r=makeRow(pre,mv,a,b);if(!r)return;const lb=lab(r),simple=+$('lvl').value<=2;
- let h=`<b>You: ${mv.san}</b> <span class="bd ${lb[0]}">${lb[1]}</span> `;
- if(r.loss<30)h+=explain(mv)+(simple?'':` <span class="mut">${fE(r.evP)}</span>`);
- else h+=`<br>What went wrong: this gave up about <b>${(r.loss/100).toFixed(1)}</b> pawns of advantage.<br>🎯 Better: <b>${r.best}</b>. ${r.why}${simple?'':`<br><span class="mut">Line: ${r.pv.join(' ')} · ${fE(r.evB)} vs ${fE(r.evP)}</span>`}${r.reply.length?`<br>Opponent’s best reply to your move: <b>${r.reply[0]}</b>.`:''}<br>${concept(r)}<br><button class="chip g" onclick="tryAgain(${n0})">↩ Try again</button>`;
- say(h)}
+ try{
+  await SF.init();
+  const a=await SF.run(pre,{depth:12,movetime:450,multipv:3},true);if(!a||run!=coachGen)return;
+  const t=new Chess(pre);t.move(mv.san);const b=t.game_over()?null:await SF.run(t.fen(),{depth:10,movetime:200},true);
+  if(run!=coachGen)return;
+  const r=makeRow(pre,mv,a,b);if(!r)return;const lb=lab(r),simple=+$('lvl').value<=2;
+  let h=`<b>You: ${mv.san}</b> <span class="bd ${lb[0]}">${lb[1]}</span> `;
+  if(r.loss<30)h+=explain(mv)+(simple?'':` <span class="mut">${fE(r.evP)}</span>`);
+  else h+=`<br>What went wrong: this gave up about <b>${(r.loss/100).toFixed(1)}</b> pawns of advantage.<br>🎯 Better: <b>${r.best}</b>. ${r.why}${simple?'':`<br><span class="mut">Line: ${r.pv.join(' ')} · ${fE(r.evB)} vs ${fE(r.evP)}</span>`}${r.reply.length?`<br>Opponent’s best reply to your move: <b>${r.reply[0]}</b>.`:''}<br>${concept(r)}<br><button class="chip g" onclick="tryAgain(${n0})">↩ Try again</button>`;
+  say(h)
+ }catch(e){if(run==coachGen)say('Detailed move coaching is unavailable because the analysis engine could not complete its search.')}
+}
 function tryAgain(n){if(busy||over)return;closeModal();while(g.history().length>n)g.undo();S.redo=[];sel=last=hint=null;fin=false;render();say('↩ Position restored. Find a better move!');kick()}
 function playNew(mv,drag){
  sel=hint=null;const pre=g.fen(),n0=g.history().length,md=$('mode').value;
