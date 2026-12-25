@@ -8,7 +8,11 @@ A browser-based chess practice and analysis app. Play a local computer opponent 
 
 ## Screenshots
 
-Screenshots are not currently included. Add desktop, mobile, and game-review captures here when available.
+Screenshots are included.
+<img width="1880" height="915" alt="Screenshot 2026-12-25 175637" src="https://github.com/user-attachments/assets/3b4c22ba-1600-497b-8036-23ac266b9d6f" />
+<img width="1577" height="911" alt="Screenshot 2026-12-25 175702" src="https://github.com/user-attachments/assets/d525e1a9-61b4-4f18-8f43-4f1e5945300a" />
+
+
 
 ## Features
 
